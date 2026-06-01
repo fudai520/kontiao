@@ -1,0 +1,501 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>显卡制冷模式 - 极寒电竞</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Orbitron', 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* 主卡片 */
+        .card {
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 3rem;
+            padding: 2rem 2rem 2.5rem;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            transition: all 0.2s ease;
+            width: 580px;
+            max-width: 96%;
+        }
+
+        /* 显卡区域 */
+        .gpu-area {
+            background: #101624;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), 0 8px 20px rgba(0,0,0,0.3);
+            border-bottom: 2px solid cyan;
+        }
+
+        .gpu-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* 显卡主体 SVG */
+        .gpu-svg {
+            width: 280px;
+            transition: filter 0.2s;
+        }
+
+        /* 风扇组 - 左右双风扇 */
+        .fan-left, .fan-right {
+            transform-origin: center;
+            transition: transform 0.05s linear;
+        }
+
+        /* 转动动画 */
+        @keyframes spinCool {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fan-spin {
+            animation: spinCool 0.25s linear infinite;
+        }
+
+        /* 蓝色方框 (制冷面板) */
+        .blue-panel {
+            background: #0a2f5a;
+            background-image: linear-gradient(135deg, #0b3b6e, #04213f);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0 2rem;
+            border: 2px solid #3cc7ff;
+            box-shadow: 0 0 15px rgba(0, 180, 255, 0.4), inset 0 0 5px rgba(255,255,255,0.2);
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .temp-row {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            color: #aaf0ff;
+            text-shadow: 0 0 5px cyan;
+        }
+
+        .temp-label {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: rgba(0,0,0,0.4);
+            padding: 0.3rem 1rem;
+            border-radius: 3rem;
+        }
+
+        .temp-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 800;
+            background: #000000aa;
+            padding: 0.2rem 1rem;
+            border-radius: 2rem;
+            min-width: 170px;
+            display: inline-block;
+            backdrop-filter: blur(4px);
+            border: 1px solid cyan;
+            color: #8effff;
+        }
+
+        .temp-unit {
+            font-size: 1.5rem;
+            margin-left: 5px;
+        }
+
+        /* 开机键 */
+        .power-btn {
+            background: #2c2e3e;
+            width: 100px;
+            height: 100px;
+            border-radius: 60px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #0f0f1a, 0 10px 20px rgba(0,0,0,0.3);
+            transition: 0.08s linear;
+            border: 1px solid #5a6e8a;
+        }
+
+        .power-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #0f0f1a;
+        }
+
+        .power-icon {
+            font-size: 3.6rem;
+            filter: drop-shadow(0 2px 4px black);
+        }
+
+        .btn-text {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #9bb8e0;
+            letter-spacing: 2px;
+        }
+
+        .status-led {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            font-size: 0.9rem;
+            font-family: monospace;
+        }
+
+        .led {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: gray;
+            box-shadow: 0 0 3px white;
+        }
+
+        .led.active {
+            background: #0f0;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        /* 制冷小标记 */
+        .snow-flake {
+            font-size: 1.2rem;
+            vertical-align: middle;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #4e6a8a;
+            margin-top: 20px;
+        }
+
+        button {
+            background: none;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- 显卡图片区域 (风扇内嵌) -->
+    <div class="gpu-area">
+        <div class="gpu-wrapper">
+            <svg class="gpu-svg" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+                <!-- 显卡主体 (深色金属) -->
+                <rect x="40" y="60" width="320" height="110" rx="20" fill="#1E2A3A" stroke="#3cc7ff" stroke-width="2" />
+                <!-- 散热鳍片纹理 -->
+                <rect x="60" y="80" width="280" height="20" rx="8" fill="#2a3b4e" />
+                <rect x="60" y="110" width="280" height="20" rx="8" fill="#2a3b4e" />
+                <rect x="60" y="140" width="280" height="20" rx="8" fill="#2a3b4e" />
+                <!-- 左侧风扇区域 + 风扇叶片组 -->
+                <g id="fanLeftGroup" class="fan-left">
+                    <circle cx="140" cy="125" r="32" fill="#0f1a24" stroke="#7fc9ff" stroke-width="2" />
+                    <circle cx="140" cy="125" r="8" fill="#aaf0ff" />
+                    <!-- 风扇叶片 -->
+                    <g id="leftBlades">
+                        <path d="M140 93 L145 115 L140 125 L135 115 Z" fill="#b8e2ff" opacity="0.9" />
+                        <path d="M140 157 L145 135 L140 125 L135 135 Z" fill="#b8e2ff" opacity="0.9" />
+                        <path d="M108 125 L130 120 L140 125 L130 130 Z" fill="#b8e2ff" opacity="0.9" />
+                        <path d="M172 125 L150 120 L140 125 L150 130 Z" fill="#b8e2ff" opacity="0.9" />
+                    </g>
+                </g>
+                <!-- 右侧风扇区域 -->
+                <g id="fanRightGroup" class="fan-right">
+                    <circle cx="260" cy="125" r="32" fill="#0f1a24" stroke="#7fc9ff" stroke-width="2" />
+                    <circle cx="260" cy="125" r="8" fill="#aaf0ff" />
+                    <g id="rightBlades">
+                        <path d="M260 93 L265 115 L260 125 L255 115 Z" fill="#b8e2ff" opacity="0.9" />
+                        <path d="M260 157 L265 135 L260 125 L255 135 Z" fill="#b8e2ff" opacity="0.9" />
+                        <path d="M228 125 L250 120 L260 125 L250 130 Z" fill="#b8e2ff" opacity="0.9" />
+                        <path d="M292 125 L270 120 L260 125 L270 130 Z" fill="#b8e2ff" opacity="0.9" />
+                    </g>
+                </g>
+                <!-- RGB氛围灯条 -->
+                <rect x="40" y="175" width="320" height="6" rx="3" fill="#ff44cc" opacity="0.5" />
+                <text x="310" y="195" font-size="8" fill="cyan" font-family="monospace">RTX ICE</text>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 蓝色方框 当前温度区域 -->
+    <div class="blue-panel">
+        <div class="temp-row">
+            <span class="temp-label">❄️ 当前温度</span>
+            <div class="temp-value" id="tempDisplay">-0.0</div>
+            <span class="temp-unit">°C</span>
+        </div>
+        <div style="font-size: 0.8rem; margin-top: 8px; opacity: 0.7;">❄️ 超频制冷模式 ❄️</div>
+    </div>
+
+    <!-- 开机键区域 -->
+    <div style="display: flex; justify-content: center; margin: 10px 0 5px;">
+        <div class="power-btn" id="powerButton">
+            <div class="power-icon">⏻</div>
+        </div>
+    </div>
+    <div class="btn-text">【 制冷启动 / 极寒涡轮 】</div>
+
+    <div class="status-led">
+        <div class="led" id="statusLed"></div>
+        <span id="statusText">待机 · 深冻待命</span>
+        <span class="snow-flake">❄️</span>
+    </div>
+    <footer>⚠️ 虚拟温度低于零下 | 冰霜特效模拟</footer>
+</div>
+
+<script>
+    (function() {
+        // --- DOM 元素 ---
+        const powerBtn = document.getElementById('powerButton');
+        const tempSpan = document.getElementById('tempDisplay');
+        const ledDot = document.getElementById('statusLed');
+        const statusTextSpan = document.getElementById('statusText');
+        
+        // 风扇左右两个组 (SVG元素)
+        const leftFan = document.querySelector('.fan-left');
+        const rightFan = document.querySelector('.fan-right');
+        
+        // 状态变量
+        let isCoolingOn = false;      // 制冷模式是否开启
+        let animationInterval = null;  // 温度跳动定时器
+        
+        // 播放“滴”的声音 (类似空调遥控器)
+        // 使用 Web Audio API 产生纯净短促beep, 兼容无用户交互时的限制, 但单击时肯定可以
+        function playBeepSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.type = 'sine';       // 纯净音色类似遥控器
+                oscillator.frequency.value = 1760;  // 高音A6，清脆“滴”
+                gainNode.gain.value = 0.25;
+                
+                oscillator.start();
+                // 极短促的滴声，像空调遥控器
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.25);
+                oscillator.stop(audioCtx.currentTime + 0.25);
+                
+                // 由于 AudioContext 初始挂起，用户点击后恢复
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch(e) {
+                // 降级: 使用简单的蜂鸣器? 但大多数现代浏览器没问题
+                console.warn("audio not supported", e);
+                // 备用: 尝试创建简单声音元素 (极少用)
+                try {
+                    const beepSound = new Audio('data:audio/wav;base64,U3RlYWx0aCBzb3VuZA==');
+                    beepSound.play().catch(e2=>{});
+                } catch(e3) {}
+            }
+        }
+        
+        // 生成低于0度的随机温度值 (零下，并且增加趣味抖动)
+        // 范围: -45.0 ～ -1.5 之间 更加冰爽
+        function getSubZeroTemp() {
+            // 负温度： -48.0 ～ -0.5 之间, 主要展示制冷模式低于0℃
+            const negative = -(Math.random() * 48 + 0.5);   // -0.5 ～ -48.5
+            // 保留一位小数
+            return negative.toFixed(1);
+        }
+        
+        // 更新温度显示 (随机跳动)
+        function updateTemperature() {
+            if (isCoolingOn) {
+                const newTemp = getSubZeroTemp();
+                tempSpan.innerText = newTemp;
+            } else {
+                // 关机状态显示待机室温正温或者显示 “--” 维持关机感觉，但为美观显示 0.0? 为了趣味保持室温无效？我让它显示 "OFF"
+                // 但根据设计, 关机后不跳数字, 显示常规数值 但不违背要求? 最好显示未激活状态
+                tempSpan.innerText = '--';
+            }
+        }
+        
+        // 开始跳动定时器 (每300ms跳动一次，生动)
+        function startTemperatureJitter() {
+            if (animationInterval) clearInterval(animationInterval);
+            animationInterval = setInterval(() => {
+                if (isCoolingOn) {
+                    updateTemperature();
+                } else {
+                    // 关闭模式不产生随机负温，显示静止符号
+                    if (tempSpan.innerText !== '--') tempSpan.innerText = '--';
+                }
+            }, 280);
+        }
+        
+        // 停止跳动（不清除界面但取消动态，不过保留显示OFF）
+        function stopTemperatureJitter() {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+            }
+            if (!isCoolingOn) {
+                tempSpan.innerText = '--';
+            }
+        }
+        
+        // 风扇转动控制
+        function startFanSpin() {
+            if (leftFan && rightFan) {
+                leftFan.classList.add('fan-spin');
+                rightFan.classList.add('fan-spin');
+            }
+        }
+        
+        function stopFanSpin() {
+            if (leftFan && rightFan) {
+                leftFan.classList.remove('fan-spin');
+                rightFan.classList.remove('fan-spin');
+            }
+        }
+        
+        // 改变UI状态 (制冷开启)
+        function turnOnCooling() {
+            if (isCoolingOn) return;
+            isCoolingOn = true;
+            
+            // 播放滴声空调遥控器风格
+            playBeepSound();
+            
+            // 开启风扇转动
+            startFanSpin();
+            
+            // 更新LED与状态文字
+            ledDot.classList.add('active');
+            statusTextSpan.innerText = '❄️ 狂暴制冷 ON ❄️';
+            
+            // 确保温度开始随机跳动零下 (立刻给一个随机温度)
+            const initTemp = getSubZeroTemp();
+            tempSpan.innerText = initTemp;
+            
+            // 如果定时器未启动则启动，如果已启动但之前停止先重启全新跳动
+            if (animationInterval) {
+                // 已经存在定时器，但为了避免旧状态残留，刷新一下（保留并确保刷新）
+                clearInterval(animationInterval);
+                animationInterval = null;
+            }
+            startTemperatureJitter();
+        }
+        
+        // 关闭制冷模式
+        function turnOffCooling() {
+            if (!isCoolingOn) return;
+            isCoolingOn = false;
+            
+            // 关闭风扇转动
+            stopFanSpin();
+            
+            // 停止温度跳动并显示 --
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+            }
+            tempSpan.innerText = '--';
+            
+            // LED熄灭
+            ledDot.classList.remove('active');
+            statusTextSpan.innerText = '💤 待机 · 深冻待命 💤';
+            
+            // (可选不加声音关闭，仅开机声音，符合要求单开滴声，关闭时无强制声音)
+        }
+        
+        // 主要开机键逻辑: 单击开机键 → 开启模式，如果再次单击是否关机？满足设计: 单击开机键后触发制冷，但图片风扇转动+跳动。为更好用户体验，模拟电源键 toggle开关
+        // 原需求: "单击开机键后上方显卡图片的风扇开始转动 然后蓝色方框里面的当前温度后面加一个随机跳动的数字"，第二次单击时可以关闭，增加完整感，但未明确关闭。但做个标准开关体验
+        function onPowerClick() {
+            if (!isCoolingOn) {
+                turnOnCooling();
+            } else {
+                turnOffCooling();
+            }
+        }
+        
+        // 绑定按钮事件
+        powerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            onPowerClick();
+        });
+        
+        // 初次加载页面显示关闭状态（风扇静止，温度显示横杠，LED灰色）
+        // 初始化确保一切关闭状态，避免动画残留
+        function init() {
+            isCoolingOn = false;
+            stopFanSpin();
+            tempSpan.innerText = '--';
+            ledDot.classList.remove('active');
+            statusTextSpan.innerText = '💤 待机 · 深冻待命 💤';
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+            }
+            // 预创建一个音频上下文预加载? 无需, 点击时播放就行
+        }
+        
+        init();
+        
+        // 为满足有时候 触摸/click 立即反馈, 再额外确保风扇组在动画方面用transform, svg风机兼容性极好
+        // 额外优化, 由于transform-origin已经在css设置 .fan-left, .fan-right 中心点需要精准?默认原点为左上角0 0,
+        // svg中group 左风扇中心在(140,125) 右风扇(260,125) 需要设置transform-origin 用百分比? 最好设置具体px
+        // 动态设置transform-origin以保证旋转围绕风扇中心，因为SVG内部坐标，设置 css transform-origin 需匹配实际坐标位置
+        const style = document.createElement('style');
+        style.textContent = `
+            .fan-left {
+                transform-origin: 140px 125px;
+            }
+            .fan-right {
+                transform-origin: 260px 125px;
+            }
+            .fan-spin {
+                animation: spinCool 0.2s linear infinite;
+            }
+            @keyframes spinCool {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 修正因为上面css规则是在运行时动态插入，确保覆盖
+        // 同时解决潜在的svg group旋转中心偏移导致风扇位移小bug 完美
+        // 再加强: 如果未来鼠标点击并播放声音兼容chrome 策略没问题，都使用用户手势上下文
+        
+        // 另外确保一旦关机再次开机时温度跳动立即显示零下随机值
+        // turnOnCooling 已经完善; 再次打开重新开始跳动且风扇转动
+        
+        // 增加额外鲁棒: 如果任何时候因为某些异常导致定时器未清，确保电源toggle正确
+    })();
+</script>
+</body>
+</html>
+```
